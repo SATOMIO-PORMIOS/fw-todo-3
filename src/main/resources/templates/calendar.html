@@ -16,21 +16,21 @@
             <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${nextWeek.year}, month=${nextWeek.monthValue}, day=${nextWeek.dayOfMonth}, view='week', showCompleted=${showCompleted})}">翌週</a>
             <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue}, showCompleted=${showCompleted})}">前月</a>
             <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue}, showCompleted=${showCompleted})}">翌月</a>
+            <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, showCompleted=${showCompleted})}">月表示</a>
+            <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, day=1, view='week', showCompleted=${showCompleted})}">週表示</a>
             </div>
             <div class="calendar-navigation-group">
-                <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, showCompleted=${showCompleted})}">月表示</a>
-                <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, day=1, view='week', showCompleted=${showCompleted})}">週表示</a>
                 <a class="btn sub" th:href="@{/todos}">一覧</a>
+                <form th:action="@{/calendar}" method="get" class="calendar-filter">
+                    <input type="hidden" name="year" th:value="${year}">
+                    <input type="hidden" name="month" th:value="${month}">
+                    <input type="hidden" name="day" th:value="${day}">
+                    <input type="hidden" name="view" th:value="${view}">
+                    <button class="btn sub" type="submit" name="showCompleted" th:value="${!showCompleted}" th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</button>
+                </form>
                 <a class="btn" th:href="@{/todos/new}">新規登録</a>
             </div>
         </nav>
-        <form th:action="@{/calendar}" method="get" class="calendar-filter">
-            <input type="hidden" name="year" th:value="${year}">
-            <input type="hidden" name="month" th:value="${month}">
-            <input type="hidden" name="day" th:value="${day}">
-            <input type="hidden" name="view" th:value="${view}">
-            <button class="btn sub" type="submit" name="showCompleted" th:value="${!showCompleted}" th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</button>
-        </form>
         <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
         <table class="calendar-table" th:classappend="${weekView} ? ' calendar-week-view' : ''" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-show-completed=${showCompleted}">
             <thead>
