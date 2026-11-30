@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import org.springframework.validation.BindingResult;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class HomeController {
@@ -188,5 +189,19 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("message", "戻しました");
         }
         return "redirect:/todos?trash=1";
+    }
+
+    @PostMapping("/todos/{id}/pin")
+    public String updatePinned(@PathVariable Long id,
+                               @RequestParam boolean pinned,
+                               @RequestParam Map<String, String> queryParams,
+                               RedirectAttributes redirectAttributes) {
+        todoService.updatePinned(id, pinned);
+        for (String name : List.of("keyword", "category", "order", "sortBy", "from", "to",
+                "priority", "amountType", "minAmount", "maxAmount", "showCompleted", "page")) {
+            String value = queryParams.get(name);
+            if (value != null) redirectAttributes.addAttribute(name, value);
+        }
+        return "redirect:/todos";
     }
 }

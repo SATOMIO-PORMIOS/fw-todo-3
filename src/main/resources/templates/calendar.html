@@ -23,7 +23,7 @@
         <form th:action="@{/calendar}" method="get" class="calendar-filter">
             <input type="hidden" name="year" th:value="${year}">
             <input type="hidden" name="month" th:value="${month}">
-            <label><input type="checkbox" name="showCompleted" value="true" th:checked="${showCompleted}" onchange="this.form.requestSubmit()"> 完了したものも表示する</label>
+            <button class="btn sub" type="submit" name="showCompleted" th:value="${!showCompleted}" th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</button>
         </form>
         <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
         <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-show-completed=${showCompleted}">

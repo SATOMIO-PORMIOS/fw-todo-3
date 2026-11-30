@@ -86,7 +86,6 @@ body[data-theme="light"] .theme-icon-moon { display: none; }
 .todo-table th:nth-child(6), .todo-table td:nth-child(6) { width: 14%; }
 .todo-table th:nth-child(7), .todo-table td:nth-child(7) { width: 9%; }
 .todo-table th:nth-child(8), .todo-table td:nth-child(8) { width: 15%; }
-}
 
 .todo-table th:not(:first-child),
 .todo-table td:not(:first-child) {
@@ -296,6 +295,29 @@ body[data-theme="light"] .todo-table tr.overdue {
     background: var(--page-background, #0f172a);
     color: var(--text);
 }
+
+.pin-toggle {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.pin-form { display: inline-flex; margin-left: 4px; vertical-align: middle; }
+.pin-toggle[aria-pressed="false"] { opacity: .45; }
+.pin-toggle[aria-pressed="true"] { opacity: 1; }
+.pin-toggle:hover,
+.pin-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 .link {
     color: var(--link);

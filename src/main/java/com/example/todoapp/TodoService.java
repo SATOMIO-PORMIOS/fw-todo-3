@@ -64,6 +64,10 @@ public class TodoService {
         return todoMapper.restoreById(id);
     }
 
+    public int updatePinned(Long id, boolean pinned) {
+        return todoMapper.updatePinned(id, pinned);
+    }
+
     public int create(Todo todo) {
         int result = todoMapper.insert(todo);
         log.info("操作=登録, id={}", todo.getId());

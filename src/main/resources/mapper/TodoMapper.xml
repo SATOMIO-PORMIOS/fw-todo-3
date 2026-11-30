@@ -37,10 +37,11 @@
         </where>
     </sql>
     <select id="search" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, completed_at, created_at, updated_at, deleted_at
+        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, pinned, completed_at, created_at, updated_at, deleted_at
         FROM todos
         <include refid="searchFilters"/>
         ORDER BY
+        pinned DESC,
         <choose>
             <when test="sortBy == 'priority'">priority</when>
             <when test="sortBy == 'budgetAmount'">budget_amount</when>
@@ -54,10 +55,11 @@
         </choose>
     </select>
     <select id="searchPage" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, completed_at, created_at, updated_at, deleted_at
+        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, pinned, completed_at, created_at, updated_at, deleted_at
         FROM todos
         <include refid="searchFilters"/>
         ORDER BY
+        pinned DESC,
         <choose>
             <when test="sortBy == 'priority'">priority</when>
             <when test="sortBy == 'budgetAmount'">budget_amount</when>
@@ -114,5 +116,9 @@
     <update id="restoreById" parameterType="long">
         UPDATE todos SET deleted_at = NULL
         WHERE id = #{id} AND deleted_at IS NOT NULL
+    </update>
+    <update id="updatePinned">
+        UPDATE todos SET pinned = #{pinned}
+        WHERE id = #{id} AND deleted_at IS NULL
     </update>
 </mapper>

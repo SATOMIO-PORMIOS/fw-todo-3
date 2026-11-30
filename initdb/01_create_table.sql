@@ -8,6 +8,7 @@ CREATE TABLE todos (
     budget_amount BIGINT NULL,
     actual_amount BIGINT NULL,
     completed BOOLEAN NOT NULL DEFAULT FALSE,
+    pinned BOOLEAN NOT NULL DEFAULT FALSE,
     completed_at DATETIME NULL,
     deleted_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

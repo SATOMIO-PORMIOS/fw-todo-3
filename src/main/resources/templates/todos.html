@@ -96,7 +96,26 @@
             <tbody>
                 <tr th:each="todo : ${todos}"
                     th:classappend="${todo.dueDate != null and todo.dueDate.isBefore(T(java.time.LocalDate).now()) and !todo.completed} ? ' overdue' : ''">
-                    <td><a class="todo-title-link" th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}">やること</a></td>
+                    <td>
+                        <a class="todo-title-link" th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}">やること</a>
+                        <form class="pin-form" th:action="@{/todos/{id}/pin(id=${todo.id})}" method="post">
+                            <input type="hidden" name="pinned" th:value="${!todo.pinned}">
+                            <input type="hidden" name="keyword" th:value="${keyword}">
+                            <input type="hidden" name="category" th:value="${category}">
+                            <input type="hidden" name="from" th:value="${from}">
+                            <input type="hidden" name="to" th:value="${to}">
+                            <input type="hidden" name="priority" th:value="${priority}">
+                            <input type="hidden" name="amountType" th:value="${amountType}">
+                            <input type="hidden" name="minAmount" th:value="${minAmount}">
+                            <input type="hidden" name="maxAmount" th:value="${maxAmount}">
+                            <input type="hidden" name="showCompleted" th:value="${showCompleted}">
+                            <input type="hidden" name="sortBy" th:value="${sortBy}">
+                            <input type="hidden" name="order" th:value="${order}">
+                            <input type="hidden" name="page" th:value="${page}">
+                            <button class="pin-toggle" type="submit"
+                                    th:attr="aria-label=${todo.pinned ? '印を外す' : '印を付ける'}, title=${todo.pinned ? '印を外す' : '印を付ける'}, aria-pressed=${todo.pinned}">📌</button>
+                        </form>
+                    </td>
                     <td th:text="${todo.category}">ジャンル</td>
                     <td th:classappend="${todo.priority == 1} ? ' priority-high' : ''" th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}">優先度</td>
                     <td th:text="${todo.dueDate}">期限</td>

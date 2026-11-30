@@ -24,6 +24,7 @@
 | `budget_amount` | `BIGINT` | 可 | なし | 予算額（円）。0以上の整数。 |
 | `actual_amount` | `BIGINT` | 可 | なし | 支出額（円）。0以上の整数。 |
 | `completed` | `BOOLEAN` | 不可 | `FALSE`（未完了） | 完了状態。完了＝1、未完了＝0。 |
+| `pinned` | `BOOLEAN` | 不可 | `FALSE`（印なし） | 印を付けたやることを一覧の先頭に表示する。 |
 | `created_at` | `DATETIME` | 不可 | MySQLが登録時刻を設定 | 登録した日時。 |
 | `updated_at` | `DATETIME` | 不可 | MySQLが登録時・更新時に設定 | 最後に直した日時。 |
 | `deleted_at` | `DATETIME` | 可 | なし | 削除した日時。値が空なら通常の一覧に表示する。 |
@@ -54,6 +55,7 @@ CREATE TABLE todos (
     budget_amount BIGINT NULL,
     actual_amount BIGINT NULL,
     completed BOOLEAN NOT NULL DEFAULT FALSE,
+    pinned BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     deleted_at DATETIME NULL,
