@@ -113,6 +113,12 @@
             </tbody>
         </table>
         </div>
+        <nav class="pagination" aria-label="ページ移動" th:if="${totalPages > 1}">
+            <a th:each="pageNumber : ${#numbers.sequence(1, totalPages)}"
+               th:classappend="${pageNumber == page ? ' sort-active' : ''}"
+               th:href="@{/todos(keyword=${keyword}, category=${category}, from=${from}, to=${to}, priority=${priority}, amountType=${amountType}, minAmount=${minAmount}, maxAmount=${maxAmount}, showCompleted=${showCompleted}, sortBy=${sortBy}, order=${order}, page=${pageNumber})}"
+               th:text="${pageNumber}">1</a>
+        </nav>
     </main>
 </body>
 </html>

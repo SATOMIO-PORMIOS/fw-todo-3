@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.todoapp.TodoMapper">
-    <select id="search" resultType="com.example.todoapp.Todo">
-        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, created_at, updated_at
-        FROM todos
+    <sql id="searchFilters">
         <where>
             <if test="showCompleted == false">
                 AND completed = FALSE
@@ -36,6 +34,11 @@
                 AND actual_amount &lt;= #{maxAmount}
             </if>
         </where>
+    </sql>
+    <select id="search" resultType="com.example.todoapp.Todo">
+        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, created_at, updated_at
+        FROM todos
+        <include refid="searchFilters"/>
         ORDER BY
         <choose>
             <when test="sortBy == 'priority'">priority</when>
@@ -48,6 +51,28 @@
             <when test="order == 'desc'">DESC</when>
             <otherwise>ASC</otherwise>
         </choose>
+    </select>
+    <select id="searchPage" resultType="com.example.todoapp.Todo">
+        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, created_at, updated_at
+        FROM todos
+        <include refid="searchFilters"/>
+        ORDER BY
+        <choose>
+            <when test="sortBy == 'priority'">priority</when>
+            <when test="sortBy == 'budgetAmount'">budget_amount</when>
+            <when test="sortBy == 'actualAmount'">actual_amount</when>
+            <when test="sortBy == 'completed'">completed</when>
+            <otherwise>due_date</otherwise>
+        </choose>
+        <choose>
+            <when test="order == 'desc'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="countSearch" resultType="long">
+        SELECT COUNT(*) FROM todos
+        <include refid="searchFilters"/>
     </select>
     <select id="findById" parameterType="long" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, created_at, updated_at

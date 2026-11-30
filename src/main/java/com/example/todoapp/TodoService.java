@@ -34,6 +34,20 @@ public class TodoService {
         return todoMapper.search(keyword, category, order, sortBy, from, to, priority, amountType, minAmount, maxAmount, showCompleted);
     }
 
+    public List<Todo> searchPage(String keyword, String category, String order, String sortBy,
+                                 LocalDate from, LocalDate to, Integer priority, String amountType,
+                                 Long minAmount, Long maxAmount, boolean showCompleted, int limit, int offset) {
+        return todoMapper.searchPage(keyword, category, order, sortBy, from, to, priority,
+                amountType, minAmount, maxAmount, showCompleted, limit, offset);
+    }
+
+    public long countSearch(String keyword, String category, LocalDate from, LocalDate to,
+                            Integer priority, String amountType, Long minAmount, Long maxAmount,
+                            boolean showCompleted) {
+        return todoMapper.countSearch(keyword, category, from, to, priority, amountType,
+                minAmount, maxAmount, showCompleted);
+    }
+
     public List<Todo> search(String keyword, String category, String order) {
         return search(keyword, category, order, null, null);
     }

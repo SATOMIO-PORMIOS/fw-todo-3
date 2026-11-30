@@ -462,6 +462,12 @@ body[data-theme="light"] .calendar-table a.calendar-todo-overdue {
     background: #fee2e2;
 }
 
+.pagination {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 16px;
+}
+
 @media (max-width: 600px) {
     .search-controls {
         flex-direction: column;

@@ -41,10 +41,19 @@ public class HomeController {
                         @RequestParam(name = "minAmount", required = false) Long minAmount,
                         @RequestParam(name = "maxAmount", required = false) Long maxAmount,
                         @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+                        @RequestParam(name = "page", defaultValue = "1") int requestedPage,
                         Model model) {
-        List<Todo> todos = todoService.search(keyword, category, order, sortBy, from, to,
-                priority, amountType, minAmount, maxAmount, showCompleted);
+        int pageSize = 10;
+        long totalResults = todoService.countSearch(keyword, category, from, to, priority,
+                amountType, minAmount, maxAmount, showCompleted);
+        int totalPages = Math.max(1, (int) ((totalResults + pageSize - 1) / pageSize));
+        int page = Math.min(Math.max(requestedPage, 1), totalPages);
+        List<Todo> todos = todoService.searchPage(keyword, category, order, sortBy, from, to,
+                priority, amountType, minAmount, maxAmount, showCompleted,
+                pageSize, (page - 1) * pageSize);
         model.addAttribute("todos", todos);
+        model.addAttribute("page", page);
+        model.addAttribute("totalPages", totalPages);
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
