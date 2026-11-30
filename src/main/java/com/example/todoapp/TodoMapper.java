@@ -15,6 +15,7 @@ public interface TodoMapper {
                       @Param("minAmount") Long minAmount,
                       @Param("maxAmount") Long maxAmount,
                       @Param("showCompleted") boolean showCompleted);
+    List<Todo> searchForSummary(@Param("from") LocalDate from, @Param("to") LocalDate to);
     List<Todo> searchPage(@Param("keyword") String keyword, @Param("category") String category,
                           @Param("order") String order, @Param("sortBy") String sortBy,
                           @Param("from") LocalDate from, @Param("to") LocalDate to,

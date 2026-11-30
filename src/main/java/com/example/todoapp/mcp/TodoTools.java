@@ -39,6 +39,32 @@ public class TodoTools {
         return todos.stream().map(TodoDto::from).collect(Collectors.toList());
     }
 
+    @McpTool(name = "summarize_week", description = "指定期間のやることを一覧表示せず、合計件数・ジャンルごとの件数・期限超過件数に数えて要約する")
+    public Map<String, Object> summarizeWeek(
+            @McpToolParam(description = "期間の始まり（yyyy-MM-dd）", required = false) String from,
+            @McpToolParam(description = "期間の終わり（yyyy-MM-dd）", required = false) String to) {
+        LocalDate fromDate = from == null || from.isBlank() ? null : LocalDate.parse(from);
+        LocalDate toDate = to == null || to.isBlank() ? null : LocalDate.parse(to);
+        if (fromDate != null && toDate != null && toDate.isBefore(fromDate)) {
+            throw new IllegalArgumentException("期間の終わりは始まりより前にできません。");
+        }
+
+        List<Todo> todos = todoService.searchForSummary(fromDate, toDate);
+        LocalDate today = LocalDate.now();
+        long overdueCount = todos.stream()
+                .filter(todo -> !Boolean.TRUE.equals(todo.getCompleted()))
+                .filter(todo -> todo.getDueDate() != null && todo.getDueDate().isBefore(today))
+                .count();
+        Map<String, Long> categoryCounts = todos.stream()
+                .collect(Collectors.groupingBy(Todo::getCategory, java.util.TreeMap::new, Collectors.counting()));
+
+        Map<String, Object> summary = new java.util.LinkedHashMap<>();
+        summary.put("count", todos.size());
+        summary.put("categoryCounts", categoryCounts);
+        summary.put("overdueCount", overdueCount);
+        return summary;
+    }
+
     @McpTool(name = "get_todo", description = "やることを1件返す")
     public TodoDto getTodo(
             @McpToolParam(description = "やることのID", required = true) Long id) {

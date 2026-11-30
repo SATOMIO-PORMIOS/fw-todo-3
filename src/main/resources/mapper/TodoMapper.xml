@@ -54,6 +54,18 @@
             <otherwise>ASC</otherwise>
         </choose>
     </select>
+    <select id="searchForSummary" resultType="com.example.todoapp.Todo">
+        SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount,
+               completed, pinned, completed_at, created_at, updated_at, deleted_at
+        FROM todos
+        WHERE deleted_at IS NULL
+        <if test="from != null">
+            AND due_date &gt;= #{from}
+        </if>
+        <if test="to != null">
+            AND due_date &lt;= #{to}
+        </if>
+    </select>
     <select id="searchPage" resultType="com.example.todoapp.Todo">
         SELECT id, title, detail, category, priority, due_date, budget_amount, actual_amount, completed, pinned, completed_at, created_at, updated_at, deleted_at
         FROM todos

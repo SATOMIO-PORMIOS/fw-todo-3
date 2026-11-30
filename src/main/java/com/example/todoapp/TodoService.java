@@ -60,6 +60,10 @@ public class TodoService {
         return todoMapper.findDeleted();
     }
 
+    public List<Todo> searchForSummary(LocalDate from, LocalDate to) {
+        return todoMapper.searchForSummary(from, to);
+    }
+
     public int restore(Long id) {
         return todoMapper.restoreById(id);
     }
