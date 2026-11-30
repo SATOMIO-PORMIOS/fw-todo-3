@@ -26,6 +26,7 @@
 | `completed` | `BOOLEAN` | 不可 | `FALSE`（未完了） | 完了状態。完了＝1、未完了＝0。 |
 | `created_at` | `DATETIME` | 不可 | MySQLが登録時刻を設定 | 登録した日時。 |
 | `updated_at` | `DATETIME` | 不可 | MySQLが登録時・更新時に設定 | 最後に直した日時。 |
+| `deleted_at` | `DATETIME` | 可 | なし | 削除した日時。値が空なら通常の一覧に表示する。 |
 
 `id`、`created_at`、`updated_at`は入力欄に出さず、利用者に入力させません。
 
@@ -55,6 +56,7 @@ CREATE TABLE todos (
     completed BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
     PRIMARY KEY (id),
     CONSTRAINT chk_todos_category CHECK (category IN (
         '旅行', 'グルメ', '買い物', '体験', '学習'

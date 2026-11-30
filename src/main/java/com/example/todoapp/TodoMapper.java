@@ -28,7 +28,9 @@ public interface TodoMapper {
                      @Param("minAmount") Long minAmount, @Param("maxAmount") Long maxAmount,
                      @Param("showCompleted") boolean showCompleted);
     Todo findById(Long id);
+    List<Todo> findDeleted();
     int insert(Todo todo);
     int update(Todo todo);
     int deleteById(Long id);
+    int restoreById(Long id);
 }

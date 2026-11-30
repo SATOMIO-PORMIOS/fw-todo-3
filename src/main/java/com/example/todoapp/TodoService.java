@@ -56,6 +56,14 @@ public class TodoService {
         return todoMapper.findById(id);
     }
 
+    public List<Todo> findDeleted() {
+        return todoMapper.findDeleted();
+    }
+
+    public int restore(Long id) {
+        return todoMapper.restoreById(id);
+    }
+
     public int create(Todo todo) {
         int result = todoMapper.insert(todo);
         log.info("操作=登録, id={}", todo.getId());

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>削除したもの</title>
+    <link rel="stylesheet" href="/css/style.css?v=3">
+    <script src="/js/theme.js?v=3" defer></script>
+</head>
+<body>
+<main class="container">
+    <div class="page-heading">
+        <h1 class="page-title">削除したもの</h1>
+        <div class="list-heading-actions">
+            <a class="btn sub" th:href="@{/todos}">一覧へ戻る</a>
+        </div>
+    </div>
+    <p class="flash" th:if="${message != null}" th:text="${message}"></p>
+    <p th:if="${#lists.isEmpty(todos)}">削除したものはありません。</p>
+    <div class="table-scroll" th:unless="${#lists.isEmpty(todos)}">
+        <table class="todo-table">
+            <thead><tr><th>やること</th><th>ジャンル</th><th>期限</th><th>削除日時</th><th>操作</th></tr></thead>
+            <tbody>
+            <tr th:each="todo : ${todos}">
+                <td th:text="${todo.title}">やること</td>
+                <td th:text="${todo.category}">ジャンル</td>
+                <td th:text="${todo.dueDate}">期限</td>
+                <td th:text="${todo.deletedAt}">削除日時</td>
+                <td><form th:action="@{/todos/{id}/restore(id=${todo.id})}" method="post"><button class="btn" type="submit">戻す</button></form></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

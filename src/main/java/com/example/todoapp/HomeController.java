@@ -41,8 +41,13 @@ public class HomeController {
                         @RequestParam(name = "minAmount", required = false) Long minAmount,
                         @RequestParam(name = "maxAmount", required = false) Long maxAmount,
                         @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
+                        @RequestParam(name = "trash", defaultValue = "0") int trash,
                         @RequestParam(name = "page", defaultValue = "1") int requestedPage,
                         Model model) {
+        if (trash == 1) {
+            model.addAttribute("todos", todoService.findDeleted());
+            return "trash";
+        }
         int pageSize = 10;
         long totalResults = todoService.countSearch(keyword, category, from, to, priority,
                 amountType, minAmount, maxAmount, showCompleted);
@@ -167,8 +172,21 @@ public class HomeController {
 
     @PostMapping("/todos/{id}/delete")
     public String deleteTodo(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        todoService.delete(id);
+        if (todoService.delete(id) == 0) {
+            redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
+            return "redirect:/todos";
+        }
         redirectAttributes.addFlashAttribute("message", "削除しました");
         return "redirect:/todos";
+    }
+
+    @PostMapping("/todos/{id}/restore")
+    public String restoreTodo(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        if (todoService.restore(id) == 0) {
+            redirectAttributes.addFlashAttribute("message", "見つかりませんでした");
+        } else {
+            redirectAttributes.addFlashAttribute("message", "戻しました");
+        }
+        return "redirect:/todos?trash=1";
     }
 }
