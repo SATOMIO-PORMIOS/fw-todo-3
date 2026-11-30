@@ -95,7 +95,7 @@
                     <td th:text="${todo.dueDate}">期限</td>
                     <td th:text="${todo.budgetAmount == null ? '—' : #numbers.formatInteger(todo.budgetAmount, 1, 'COMMA') + '円'}">予算額</td>
                     <td th:text="${todo.actualAmount == null ? '—' : #numbers.formatInteger(todo.actualAmount, 1, 'COMMA') + '円'}">支出額</td>
-                    <td th:text="${todo.completed ? '完了' : '未完了'}">状態</td>
+                    <td><span th:text="${todo.completed ? '完了' : '未完了'}">状態</span><span th:if="${todo.completedAt != null}" th:text="${'（' + #temporals.format(todo.completedAt, 'yyyy-MM-dd') + '）'}"></span></td>
                     <td>
                         <div class="todo-actions">
                             <a class="action-icon action-detail" th:href="@{/todos/{id}(id=${todo.id})}" aria-label="詳細" title="詳細">

@@ -14,6 +14,7 @@ public class TodoDto {
     private Long budgetAmount;
     private Long actualAmount;
     private Boolean completed;
+    private LocalDateTime completedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -28,6 +29,7 @@ public class TodoDto {
         dto.budgetAmount = todo.getBudgetAmount();
         dto.actualAmount = todo.getActualAmount();
         dto.completed = todo.getCompleted();
+        dto.completedAt = todo.getCompletedAt();
         dto.createdAt = todo.getCreatedAt();
         dto.updatedAt = todo.getUpdatedAt();
         return dto;
@@ -42,6 +44,7 @@ public class TodoDto {
     public Long getBudgetAmount() { return budgetAmount; }
     public Long getActualAmount() { return actualAmount; }
     public Boolean getCompleted() { return completed; }
+    public LocalDateTime getCompletedAt() { return completedAt; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

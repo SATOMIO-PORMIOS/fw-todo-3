@@ -28,6 +28,7 @@ public class Todo {
     @PositiveOrZero(message = "支出額は0円以上で入力してください")
     private Long actualAmount;
     private Boolean completed;
+    private LocalDateTime completedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

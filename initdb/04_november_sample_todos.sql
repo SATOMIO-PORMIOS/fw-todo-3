@@ -9,3 +9,8 @@ INSERT INTO todos (title, detail, category, priority, due_date, completed) VALUE
 ('防寒用のインナーを買う', '手持ちの服に合う色を選ぶ', '買い物', 2, '2026-11-22', FALSE),
 ('美術館の企画展を見に行く', 'チケットと展示時間を確認', '体験', 3, '2026-11-25', FALSE),
 ('年末の帰省ルートを調べる', '新幹線と高速バスの料金を比較', '旅行', 1, '2026-11-28', FALSE);
+
+UPDATE todos
+SET completed = TRUE,
+    completed_at = '2026-11-05 00:00:00'
+WHERE title = '奈良公園で鹿と紅葉を楽しむ';
