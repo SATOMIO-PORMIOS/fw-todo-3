@@ -2,6 +2,7 @@ package com.example.todoapp.api;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import com.example.todoapp.mcp.WeatherTools;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
@@ -16,7 +17,8 @@ class WeatherDetailBeanConfigurationTest {
                     TimeSeriesWeatherClient.class,
                     TimeSeriesWeatherParser.class,
                     JmaForecastClient.class,
-                    PrecipitationForecastParser.class);
+                    PrecipitationForecastParser.class,
+                    WeatherTools.class);
 
             context.refresh();
 
@@ -26,6 +28,7 @@ class WeatherDetailBeanConfigurationTest {
             assertNotNull(context.getBean(TimeSeriesWeatherParser.class));
             assertNotNull(context.getBean(JmaForecastClient.class));
             assertNotNull(context.getBean(PrecipitationForecastParser.class));
+            assertNotNull(context.getBean(WeatherTools.class));
         }
     }
 }

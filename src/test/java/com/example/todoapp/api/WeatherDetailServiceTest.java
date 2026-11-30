@@ -52,6 +52,36 @@ class WeatherDetailServiceTest {
     }
 
     @Test
+    void excludesEndedPeriodsAndKeepsActiveAndFutureForecasts() throws Exception {
+        WeatherDetailResponse result = service(timeSeries(TIME_SERIES_JSON), precipitation(PRECIPITATION_JSON))
+                .getCurrentAndNextDay();
+
+        // At 10:30 JST the 06:00 weather period and the 00:00 rain period have ended.
+        assertEquals(java.util.List.of("晴れ", "曇り", "雨"), result.threeHourlyForecasts().stream()
+                .filter(item -> item.duration() != null).map(ThreeHourlyWeatherForecast::weather).toList());
+        assertEquals(java.util.List.of("南", "南西", "西"), result.threeHourlyForecasts().stream()
+                .filter(item -> item.duration() != null).map(ThreeHourlyWeatherForecast::windDirection).toList());
+        assertEquals(java.util.List.of(0, 30, 50), result.precipitationForecasts().stream()
+                .map(PrecipitationForecast::probability).toList());
+        ThreeHourlyWeatherForecast endpoint = result.threeHourlyForecasts().getLast();
+        assertEquals(result.periodEnd(), endpoint.dateTime());
+        assertEquals(5, endpoint.temperature());
+        assertNull(endpoint.duration());
+    }
+
+    @Test
+    void excludesWeatherAndRainEndingExactlyAtNoon() throws Exception {
+        Clock noon = Clock.fixed(Instant.parse("2026-11-30T03:00:00Z"), ZoneId.of("Asia/Tokyo"));
+        WeatherDetailResponse result = new WeatherDetailService(
+                timeSeries(timeSeries(TIME_SERIES_JSON)), new TimeSeriesWeatherParser(),
+                precipitation(precipitation(PRECIPITATION_JSON)), new PrecipitationForecastParser(), noon)
+                .getCurrentAndNextDay();
+
+        assertEquals(noon.instant(), result.threeHourlyForecasts().getFirst().dateTime().toInstant());
+        assertEquals(noon.instant(), result.precipitationForecasts().getFirst().startDateTime().toInstant());
+    }
+
+    @Test
     void keepsEachSourceIndependentWhenTheOtherCannotBeFetched() throws Exception {
         WeatherDetailResponse timeSeriesOnly = service(timeSeries(TIME_SERIES_JSON), unavailable())
                 .getCurrentAndNextDay();
@@ -165,13 +195,15 @@ class WeatherDetailServiceTest {
               "areaTimeSeries":{
                 "timeDefines":[
                   {"dateTime":"2026-11-29T21:00:00+09:00","duration":"PT3H"},
+                  {"dateTime":"2026-11-30T06:00:00+09:00","duration":"PT3H"},
                   {"dateTime":"2026-11-30T09:00:00+09:00","duration":"PT3H"},
                   {"dateTime":"2026-11-30T12:00:00+09:00","duration":"PT3H"},
                   {"dateTime":"2026-12-01T21:00:00+09:00","duration":"PT3H"},
                   {"dateTime":"2026-12-02T00:00:00+09:00","duration":"PT3H"}
                 ],
-                "weather":["前日","晴れ","曇り","雨","雨"],
+                "weather":["前日","雪","晴れ","曇り","雨","雨"],
                 "wind":[
+                  {"direction":"東","speed":1,"range":"0 2"},
                   {"direction":"北","speed":1,"range":"0 2"},
                   {"direction":"南","speed":2,"range":"3 5"},
                   {"direction":"南西","speed":3,"range":"6 9"},
@@ -199,12 +231,13 @@ class WeatherDetailServiceTest {
               "timeSeries":[{
                 "timeDefines":[
                   "2026-11-29T18:00:00+09:00",
+                  "2026-11-30T00:00:00+09:00",
                   "2026-11-30T06:00:00+09:00",
                   "2026-11-30T12:00:00+09:00",
                   "2026-12-01T18:00:00+09:00",
                   "2026-12-02T00:00:00+09:00"
                 ],
-                "areas":[{"area":{"code":"140010"},"pops":["5","0","30","50","90"]}]
+                "areas":[{"area":{"code":"140010"},"pops":["5","10","0","30","50","90"]}]
               }]
             }]
             """;
