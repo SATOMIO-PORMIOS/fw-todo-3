@@ -4,17 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>やること一覧</title>
-    <link rel="stylesheet" href="/css/style.css">
-    <script src="/js/theme.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css?v=3">
+    <script src="/js/theme.js?v=3" defer></script>
 </head>
 <body>
     <main class="container">
-        <div class="page-heading"><h1 class="page-title">やること一覧</h1><button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg></button></div>
+        <div class="page-heading">
+            <h1 class="page-title">やること一覧</h1>
+            <div class="list-heading-actions">
+                <a class="btn" th:href="@{/todos/new}">新規登録</a>
+                <a class="btn sub" th:href="@{/calendar(showCompleted=${showCompleted})}">カレンダー</a>
+                <label class="completed-filter"><input type="checkbox" name="showCompleted" value="true" form="todo-search-form" th:checked="${showCompleted}" onchange="this.form.requestSubmit()"><span th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</span></label>
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.807a6.5 6.5 0 0 0 8.268 8.268c.347-.215.829-.003.803.397"></path></svg></button>
+            </div>
+        </div>
         <p class="flash" th:if="${message != null}" th:text="${message}"></p>
         <div class="search-bar">
-            <form th:action="@{/todos}" method="get">
+            <form id="todo-search-form" th:action="@{/todos}" method="get">
                 <div class="search-controls">
-                    <label><input type="checkbox" name="showCompleted" value="true" th:checked="${showCompleted}" onchange="this.form.requestSubmit()"> 完了したものも表示する</label>
                     <label class="category-filter">ジャンル
                         <select class="form-input" name="category" onchange="this.form.requestSubmit()">
                             <option value="" th:selected="${category == ''}">すべて</option>
@@ -66,7 +73,6 @@
                 <input type="hidden" name="order" th:value="${order}">
             </form>
         </div>
-        <p><a class="btn" th:href="@{/todos/new}">新規登録</a> <a class="btn sub" th:href="@{/calendar}">カレンダー</a></p>
         <section class="amount-totals" aria-label="表示中の金額合計">
             <p>表示中の予算額合計：<strong th:text="|${#numbers.formatInteger(budgetTotal, 1, 'COMMA')}円|">0円</strong></p>
             <p>表示中の支出額合計：<strong th:text="|${#numbers.formatInteger(actualTotal, 1, 'COMMA')}円|">0円</strong></p>

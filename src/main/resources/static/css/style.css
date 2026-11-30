@@ -30,13 +30,16 @@ body[data-theme="light"] {
     --link: #1d4ed8;
 }
 
-.page-heading { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.page-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .page-heading .page-title { margin: 0; }
+.list-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.completed-filter { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .theme-toggle { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; padding: 7px; background: var(--surface); color: var(--text); cursor: pointer; }
 .theme-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
-.theme-icon-moon { display: none; }
-body[data-theme="light"] .theme-icon-sun { display: none; }
-body[data-theme="light"] .theme-icon-moon { display: block; }
+.theme-icon-sun { display: none; }
+.theme-icon-moon { display: block; }
+body[data-theme="light"] .theme-icon-sun { display: block; }
+body[data-theme="light"] .theme-icon-moon { display: none; }
 .theme-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
 .container {
