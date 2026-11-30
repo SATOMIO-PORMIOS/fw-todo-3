@@ -363,6 +363,11 @@ body[data-theme="light"] .todo-table tr.overdue {
     vertical-align: top;
 }
 
+.calendar-table.calendar-week-view td {
+    height: auto;
+    min-height: 100px;
+}
+
 .calendar-weather {
     margin: 2px 0 4px;
     color: var(--text);

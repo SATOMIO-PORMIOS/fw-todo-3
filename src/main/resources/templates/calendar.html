@@ -3,19 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="|${year}年${month}月のカレンダー|">カレンダー</title>
+    <title th:text="${weekView ? weekStart + '〜' + weekEnd + 'の週カレンダー' : year + '年' + month + '月のカレンダー'}">カレンダー</title>
     <link rel="stylesheet" href="/css/style.css?v=3">
     <script src="/js/theme.js?v=3" defer></script>
 </head>
 <body>
     <main class="container calendar-container">
-        <div class="page-heading"><h1 class="page-title" th:text="|${year}年${month}月|">年月</h1><button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.807a6.5 6.5 0 0 0 8.268 8.268c.347-.215.829-.003.803.397"></path></svg></button></div>
-        <nav class="calendar-navigation" aria-label="月の移動">
+        <div class="page-heading"><h1 class="page-title" th:text="${weekView ? weekStart + ' 〜 ' + weekEnd : year + '年' + month + '月'}">年月</h1><button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.807a6.5 6.5 0 0 0 8.268 8.268c.347-.215.829-.003.803.397"></path></svg></button></div>
+        <nav class="calendar-navigation" aria-label="カレンダーの移動">
             <div class="calendar-navigation-group">
-            <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue}, showCompleted=${showCompleted})}">前月</a>
-            <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue}, showCompleted=${showCompleted})}">翌月</a>
+            <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${previousWeek.year}, month=${previousWeek.monthValue}, day=${previousWeek.dayOfMonth}, view='week', showCompleted=${showCompleted})}">前週</a>
+            <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${nextWeek.year}, month=${nextWeek.monthValue}, day=${nextWeek.dayOfMonth}, view='week', showCompleted=${showCompleted})}">翌週</a>
+            <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue}, showCompleted=${showCompleted})}">前月</a>
+            <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue}, showCompleted=${showCompleted})}">翌月</a>
             </div>
             <div class="calendar-navigation-group">
+                <a class="btn sub" th:if="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, showCompleted=${showCompleted})}">月表示</a>
+                <a class="btn sub" th:unless="${weekView}" th:href="@{/calendar(year=${year}, month=${month}, day=1, view='week', showCompleted=${showCompleted})}">週表示</a>
                 <a class="btn sub" th:href="@{/todos}">一覧</a>
                 <a class="btn" th:href="@{/todos/new}">新規登録</a>
             </div>
@@ -23,10 +27,12 @@
         <form th:action="@{/calendar}" method="get" class="calendar-filter">
             <input type="hidden" name="year" th:value="${year}">
             <input type="hidden" name="month" th:value="${month}">
+            <input type="hidden" name="day" th:value="${day}">
+            <input type="hidden" name="view" th:value="${view}">
             <button class="btn sub" type="submit" name="showCompleted" th:value="${!showCompleted}" th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</button>
         </form>
         <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
-        <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-show-completed=${showCompleted}">
+        <table class="calendar-table" th:classappend="${weekView} ? ' calendar-week-view' : ''" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-show-completed=${showCompleted}">
             <thead>
                 <tr>
                     <th scope="col">日</th>
@@ -39,6 +45,12 @@
                 </tr>
             </thead>
             <tbody>
+                <tr th:if="${weekView}">
+                    <td th:each="offset : ${#numbers.sequence(0, 6)}" th:with="cellDate=${firstDay.plusDays(offset)}" th:attr="data-date=${cellDate}">
+                        <span th:text="${cellDate.dayOfMonth}">1</span>
+                    </td>
+                </tr>
+                <th:block th:unless="${weekView}">
                 <tr th:each="week : ${#numbers.sequence(0, (leadingBlankDays + daysInMonth + trailingBlankDays) / 7 - 1)}">
                     <td th:each="weekday : ${#numbers.sequence(0, 6)}"
                         th:with="dayNumber=${week * 7 + weekday - leadingBlankDays + 1}"
@@ -46,6 +58,7 @@
                         <span th:if="${dayNumber >= 1 and dayNumber <= daysInMonth}" th:text="${dayNumber}">1</span>
                     </td>
                 </tr>
+                </th:block>
             </tbody>
         </table>
     </main>
@@ -56,6 +69,7 @@
         const from = calendarTable.dataset.from;
         const to = calendarTable.dataset.to;
         const showCompleted = calendarTable.dataset.showCompleted === "true";
+        const weekView = calendarTable.classList.contains("calendar-week-view");
         const completedParameter = showCompleted ? "&showCompleted=true" : "";
         const url = `/api/todos?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${completedParameter}`;
         const res = await fetch(url);
@@ -66,7 +80,7 @@
         for (const cell of calendarTable.querySelectorAll("td[data-date]")) {
             const cellDate = cell.dataset.date;
             const matchingTodos = todos.filter(todo => todo.dueDate === cellDate);
-            const visibleTodos = matchingTodos.slice(0, 3);
+            const visibleTodos = weekView ? matchingTodos : matchingTodos.slice(0, 3);
             for (const todo of visibleTodos) {
                 const todoName = document.createElement("div");
                 const editLink = document.createElement("a");
