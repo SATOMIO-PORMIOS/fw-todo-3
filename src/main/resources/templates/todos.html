@@ -15,6 +15,7 @@
                 <a class="btn" th:href="@{/todos/new}">新規登録</a>
                 <a class="btn sub" th:href="@{/calendar(showCompleted=${showCompleted})}">カレンダー</a>
                 <a class="btn sub" th:href="@{/todos(trash=1)}">削除したもの</a>
+                <a class="btn sub" th:href="@{/api/todos.csv(keyword=${keyword}, category=${category}, order=${order}, sortBy=${sortBy}, from=${from}, to=${to}, priority=${priority}, amountType=${amountType}, minAmount=${minAmount}, maxAmount=${maxAmount}, showCompleted=${showCompleted})}">CSVを書き出す</a>
                 <button class="btn sub" type="submit" form="todo-search-form" name="showCompleted" th:value="${!showCompleted}" th:text="${showCompleted ? '完了非表示' : '完了表示'}">完了表示</button>
                 <button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l-1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.807a6.5 6.5 0 0 0 8.268 8.268c.347-.215.829-.003.803.397"></path></svg></button>
             </div>

@@ -3,12 +3,15 @@ package com.example.todoapp.api;
 import com.example.todoapp.Todo;
 import com.example.todoapp.TodoService;
 import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -47,6 +50,68 @@ public class TodoApiController {
                 sortBy == null ? "dueDate" : sortBy, from, to,
                 priority, amountType == null ? "actual" : amountType, minAmount, maxAmount, showCompleted);
         return todos.stream().map(TodoDto::from).collect(Collectors.toList());
+    }
+
+    @GetMapping(value = "/api/todos.csv", produces = "text/csv; charset=UTF-8")
+    public ResponseEntity<byte[]> exportTodosCsv(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String order,
+            @RequestParam(required = false) String sortBy,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to,
+            @RequestParam(required = false) Integer priority,
+            @RequestParam(required = false) String amountType,
+            @RequestParam(required = false) Long minAmount,
+            @RequestParam(required = false) Long maxAmount,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted) {
+        List<Todo> todos = todoService.search(keyword, category, order == null ? "asc" : order,
+                sortBy == null ? "dueDate" : sortBy, from, to,
+                priority, amountType == null ? "actual" : amountType, minAmount, maxAmount, showCompleted);
+
+        StringBuilder csv = new StringBuilder("\uFEFF");
+        appendCsvRow(csv, "やること", "メモ", "ジャンル", "優先度", "期限", "予算額", "支出額", "状態");
+        for (Todo todo : todos) {
+            String title = todo.getTitle() + (Boolean.TRUE.equals(todo.getPinned()) ? "📌" : "");
+            String dueDate = todo.getDueDate() == null ? "" : todo.getDueDate().toString();
+            String budget = todo.getBudgetAmount() == null ? "—" : String.format("%,d円", todo.getBudgetAmount());
+            String actual = todo.getActualAmount() == null ? "—" : String.format("%,d円", todo.getActualAmount());
+            String status = Boolean.TRUE.equals(todo.getCompleted()) ? "完了" : "未完了";
+            if (todo.getCompletedAt() != null) {
+                status += "（" + todo.getCompletedAt().toLocalDate() + "）";
+            }
+            appendCsvRow(csv, title, todo.getDetail(), todo.getCategory(), priorityLabel(todo.getPriority()), dueDate,
+                    budget, actual, status);
+        }
+
+        byte[] body = csv.toString().getBytes(StandardCharsets.UTF_8);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"todos.csv\"")
+                .body(body);
+    }
+
+    private void appendCsvRow(StringBuilder csv, String... values) {
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) csv.append(',');
+            String value = values[i] == null ? "" : values[i];
+            String trimmed = value.stripLeading();
+            if (trimmed.startsWith("=") || trimmed.startsWith("+")
+                    || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+                value = "'" + value;
+            }
+            csv.append('"').append(value.replace("\"", "\"\"")).append('"');
+        }
+        csv.append("\r\n");
+    }
+
+    private String priorityLabel(Integer priority) {
+        if (priority == null) return "";
+        return switch (priority) {
+            case 1 -> "高";
+            case 2 -> "中";
+            default -> "低";
+        };
     }
 
     @GetMapping("/api/todos/{id}")
