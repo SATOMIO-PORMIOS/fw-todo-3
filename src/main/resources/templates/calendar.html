@@ -153,7 +153,38 @@
         }
     }
 
+    async function loadWeatherForCalendar() {
+        const calendarTable = document.querySelector(".calendar-table");
+        const from = calendarTable.dataset.from;
+        const to = calendarTable.dataset.to;
+        const url = `/api/weather?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) return;
+            const weatherByDate = await response.json();
+            for (const cell of calendarTable.querySelectorAll("td[data-date]")) {
+                const weather = weatherByDate[cell.dataset.date];
+                if (!weather) continue;
+                const weatherLabel = document.createElement("div");
+                weatherLabel.className = "calendar-weather";
+                const parts = [];
+                if (weather.weather) parts.push(weather.weather);
+                if (weather.maxTemperature !== null && weather.maxTemperature !== undefined) {
+                    parts.push(`最高 ${weather.maxTemperature}℃`);
+                }
+                if (weather.minTemperature !== null && weather.minTemperature !== undefined) {
+                    parts.push(`最低 ${weather.minTemperature}℃`);
+                }
+                weatherLabel.textContent = parts.join(" / ");
+                cell.appendChild(weatherLabel);
+            }
+        } catch (error) {
+            // 天気を取得できなくても、カレンダーと他の情報はそのまま表示します。
+        }
+    }
+
     loadTodosForCalendar();
     loadHolidaysForCalendar();
+    loadWeatherForCalendar();
 </script>
 </html>

@@ -12,9 +12,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class HolidayApiController {
 
     private final HolidayClient holidayClient;
+    private final WeatherClient weatherClient;
 
-    public HolidayApiController(HolidayClient holidayClient) {
+    public HolidayApiController(HolidayClient holidayClient, WeatherClient weatherClient) {
         this.holidayClient = holidayClient;
+        this.weatherClient = weatherClient;
     }
 
     @GetMapping("/api/holidays")
@@ -37,5 +39,18 @@ public class HolidayApiController {
                     .body(holidays);
         }
         return ResponseEntity.ok(holidays);
+    }
+
+    @GetMapping("/api/weather")
+    public ResponseEntity<Map<String, WeatherClient.WeatherDay>> getWeather(
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+        WeatherClient.WeatherResult result = weatherClient.getWeather(from, to);
+        if (result.unavailable()) {
+            return ResponseEntity.ok()
+                    .header("X-Weather-Unavailable", "true")
+                    .body(result.weatherByDate());
+        }
+        return ResponseEntity.ok(result.weatherByDate());
     }
 }
