@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${weekView ? weekStart + '〜' + weekEnd + 'の週カレンダー' : year + '年' + month + '月のカレンダー'}">カレンダー</title>
     <link rel="stylesheet" href="/css/style.css?v=3">
+    <link rel="stylesheet" href="/css/weather-detail.css?v=1">
     <script src="/js/theme.js?v=3" defer></script>
+    <script src="/js/weather-detail.js?v=1" defer></script>
 </head>
 <body>
     <main class="container calendar-container">
@@ -61,6 +63,22 @@
                 </th:block>
             </tbody>
         </table>
+        <section class="weather-detail" aria-labelledby="weather-detail-heading" aria-live="polite">
+            <h2 id="weather-detail-heading">横浜の詳細天気予報</h2>
+            <p class="weather-detail-period" data-weather-period></p>
+            <p class="weather-detail-status" data-weather-status>詳細天気予報を読み込んでいます。</p>
+            <div class="weather-detail-notices" data-weather-notices></div>
+            <div class="weather-detail-scroll" data-weather-scroll hidden>
+                <table class="weather-detail-table" data-weather-table>
+                    <caption class="visually-hidden">今日と明日の3時間ごとの天気と6時間ごとの降水確率</caption>
+                    <colgroup data-weather-colgroup></colgroup>
+                    <thead data-weather-head></thead>
+                    <tbody data-weather-body></tbody>
+                </table>
+            </div>
+            <p class="weather-detail-wind-note" data-weather-wind-note hidden>風速の色は階級の目安です。気象庁の警報・注意報の色ではありません。</p>
+            <dl class="weather-detail-meta" data-weather-meta hidden></dl>
+        </section>
     </main>
 </body>
 <script>
