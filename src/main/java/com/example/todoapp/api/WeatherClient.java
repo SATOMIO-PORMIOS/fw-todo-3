@@ -18,7 +18,8 @@ public class WeatherClient {
 
     public WeatherResult getWeather(LocalDate from, LocalDate to) {
         try {
-            JsonNode forecast = jmaForecastClient.fetchForecast();
+            ForecastFetchResult fetched = jmaForecastClient.fetchForecastResult();
+            JsonNode forecast = fetched.json();
             if (forecast == null || !forecast.isArray() || forecast.isEmpty()) return unavailable();
 
             Map<String, WeatherDay> result = new LinkedHashMap<>();

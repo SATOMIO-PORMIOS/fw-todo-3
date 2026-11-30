@@ -17,6 +17,7 @@ public class TimeSeriesWeatherClient {
             "https://www.jma.go.jp/bosai/jmatile/data/wdist/VPFD/140010.json";
 
     private final RestClient restClient;
+    private final ForecastJsonCache cache = new ForecastJsonCache("地域時系列予報");
 
     public TimeSeriesWeatherClient() {
         HttpClient httpClient = HttpClient.newBuilder()
@@ -34,6 +35,19 @@ public class TimeSeriesWeatherClient {
      * 通信、HTTP応答、JSON解析のいずれかに失敗した場合は原因を含めて例外を返します。
      */
     public JsonNode fetchForecast() {
+        ForecastFetchResult result = fetchForecastResult();
+        if (!result.available()) {
+            throw new IllegalStateException("地域時系列予報JSONを取得できず、利用可能なキャッシュもありません。");
+        }
+        return result.json();
+    }
+
+    /** JSONと取得時刻・古いキャッシュ利用状態をまとめて返します。 */
+    public ForecastFetchResult fetchForecastResult() {
+        return cache.get(this::fetchFromJma, TimeSeriesWeatherClient::isValidForecast);
+    }
+
+    private JsonNode fetchFromJma() {
         try {
             JsonNode forecast = restClient.get()
                     .uri(TIME_SERIES_WEATHER_API_URL)
@@ -41,12 +55,22 @@ public class TimeSeriesWeatherClient {
                     .retrieve()
                     .body(JsonNode.class);
 
-            if (forecast == null || !forecast.isObject()) {
-                throw new IllegalStateException("地域時系列予報のJSONが空か、オブジェクト形式ではありません。");
-            }
             return forecast;
         } catch (RestClientException | IllegalStateException exception) {
             throw new IllegalStateException("気象庁の地域時系列予報JSONを取得・解析できませんでした。", exception);
         }
+    }
+
+    private static boolean isValidForecast(JsonNode forecast) {
+        return forecast.isObject()
+                && "140010".equals(forecast.path("firstAreaCode").asText())
+                && !forecast.path("reportDateTime").asText("").isBlank()
+                && forecast.path("areaTimeSeries").path("timeDefines").isArray()
+                && forecast.path("areaTimeSeries").path("weather").isArray()
+                && forecast.path("areaTimeSeries").path("wind").isArray()
+                && !forecast.path("areaTimeSeries").path("timeDefines").isEmpty()
+                && forecast.path("pointTimeSeries").path("timeDefines").isArray()
+                && forecast.path("pointTimeSeries").path("temperature").isArray()
+                && !forecast.path("pointTimeSeries").path("pointNameJP").asText("").isBlank();
     }
 }

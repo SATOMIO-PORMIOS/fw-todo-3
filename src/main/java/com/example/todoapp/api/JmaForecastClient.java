@@ -15,6 +15,7 @@ public class JmaForecastClient {
             "https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json";
 
     private final RestClient restClient;
+    private final ForecastJsonCache cache = new ForecastJsonCache("短期・週間予報");
 
     public JmaForecastClient() {
         HttpClient httpClient = HttpClient.newBuilder()
@@ -29,9 +30,40 @@ public class JmaForecastClient {
 
     /** 気象庁から予報JSONを取得してJsonNodeで返します。 */
     public JsonNode fetchForecast() {
-        return restClient.get()
-                .uri(FORECAST_API_URL)
-                .retrieve()
-                .body(JsonNode.class);
+        ForecastFetchResult result = fetchForecastResult();
+        if (!result.available()) {
+            throw new IllegalStateException("短期・週間予報JSONを取得できず、利用可能なキャッシュもありません。");
+        }
+        return result.json();
+    }
+
+    /** JSONと取得時刻・古いキャッシュ利用状態をまとめて返します。 */
+    public ForecastFetchResult fetchForecastResult() {
+        return cache.get(() -> restClient.get()
+                        .uri(FORECAST_API_URL)
+                        .retrieve()
+                        .body(JsonNode.class), JmaForecastClient::isValidForecast);
+    }
+
+    private static boolean isValidForecast(JsonNode forecast) {
+        if (!forecast.isArray() || forecast.isEmpty()) return false;
+        for (JsonNode publication : forecast) {
+            JsonNode seriesList = publication.path("timeSeries");
+            if (!publication.isObject()
+                    || publication.path("reportDatetime").asText("").isBlank()
+                    || !seriesList.isArray()
+                    || seriesList.isEmpty()) continue;
+            for (JsonNode series : seriesList) {
+                JsonNode times = series.path("timeDefines");
+                JsonNode areas = series.path("areas");
+                if (!times.isArray() || times.isEmpty() || !areas.isArray()) continue;
+                for (JsonNode area : areas) {
+                    String code = area.path("area").path("code").asText("");
+                    if (!code.isBlank() && (area.has("weathers") || area.has("weatherCodes")
+                            || area.has("tempsMax") || area.has("pops"))) return true;
+                }
+            }
+        }
+        return false;
     }
 }

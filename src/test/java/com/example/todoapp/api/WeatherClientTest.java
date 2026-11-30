@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -84,6 +85,16 @@ class WeatherClientTest {
         public JsonNode fetchForecast() {
             if (fail) throw new IllegalStateException("テスト用の取得失敗");
             return forecast;
+        }
+
+        @Override
+        public ForecastFetchResult fetchForecastResult() {
+            if (fail) {
+                return new ForecastFetchResult(null, null, null, Instant.EPOCH, Instant.EPOCH,
+                        false, false, ForecastFetchResult.State.UNAVAILABLE_NO_CACHE);
+            }
+            return new ForecastFetchResult(forecast, Instant.EPOCH, Instant.MAX, null, null,
+                    true, false, ForecastFetchResult.State.UPDATED);
         }
     }
 
