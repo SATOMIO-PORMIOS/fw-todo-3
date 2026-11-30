@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -12,16 +12,21 @@
         <div class="page-heading"><h1 class="page-title" th:text="|${year}年${month}月|">年月</h1><button class="theme-toggle" type="button" data-theme-toggle aria-label="画面テーマを切り替える"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z"></path></svg></button></div>
         <nav class="calendar-navigation" aria-label="月の移動">
             <div class="calendar-navigation-group">
-            <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue})}">前月</a>
-            <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue})}">翌月</a>
+            <a class="btn sub" th:href="@{/calendar(year=${previousMonth.year}, month=${previousMonth.monthValue}, showCompleted=${showCompleted})}">前月</a>
+            <a class="btn sub" th:href="@{/calendar(year=${nextMonth.year}, month=${nextMonth.monthValue}, showCompleted=${showCompleted})}">翌月</a>
             </div>
             <div class="calendar-navigation-group">
                 <a class="btn sub" th:href="@{/todos}">一覧</a>
                 <a class="btn" th:href="@{/todos/new}">新規登録</a>
             </div>
         </nav>
+        <form th:action="@{/calendar}" method="get" class="calendar-filter">
+            <input type="hidden" name="year" th:value="${year}">
+            <input type="hidden" name="month" th:value="${month}">
+            <label><input type="checkbox" name="showCompleted" value="true" th:checked="${showCompleted}" onchange="this.form.requestSubmit()"> 完了したものも表示する</label>
+        </form>
         <p id="holiday-unavailable" hidden>祝日を取れませんでした</p>
-        <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}">
+        <table class="calendar-table" th:attr="data-from=${firstDay}, data-to=${lastDay}, data-show-completed=${showCompleted}">
             <thead>
                 <tr>
                     <th scope="col">日</th>
@@ -50,7 +55,9 @@
         const calendarTable = document.querySelector(".calendar-table");
         const from = calendarTable.dataset.from;
         const to = calendarTable.dataset.to;
-        const url = `/api/todos?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        const showCompleted = calendarTable.dataset.showCompleted === "true";
+        const completedParameter = showCompleted ? "&showCompleted=true" : "";
+        const url = `/api/todos?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${completedParameter}`;
         const res = await fetch(url);
         const todos = await res.json();
         const today = new Date();

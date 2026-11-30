@@ -26,7 +26,12 @@ public class TodoService {
 
     public List<Todo> search(String keyword, String category, String order, String sortBy, LocalDate from, LocalDate to,
                              Integer priority, String amountType, Long minAmount, Long maxAmount) {
-        return todoMapper.search(keyword, category, order, sortBy, from, to, priority, amountType, minAmount, maxAmount);
+        return search(keyword, category, order, sortBy, from, to, priority, amountType, minAmount, maxAmount, false);
+    }
+
+    public List<Todo> search(String keyword, String category, String order, String sortBy, LocalDate from, LocalDate to,
+                             Integer priority, String amountType, Long minAmount, Long maxAmount, boolean showCompleted) {
+        return todoMapper.search(keyword, category, order, sortBy, from, to, priority, amountType, minAmount, maxAmount, showCompleted);
     }
 
     public List<Todo> search(String keyword, String category, String order) {

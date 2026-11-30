@@ -13,7 +13,8 @@ public interface TodoMapper {
                       @Param("priority") Integer priority,
                       @Param("amountType") String amountType,
                       @Param("minAmount") Long minAmount,
-                      @Param("maxAmount") Long maxAmount);
+                      @Param("maxAmount") Long maxAmount,
+                      @Param("showCompleted") boolean showCompleted);
     Todo findById(Long id);
     int insert(Todo todo);
     int update(Todo todo);

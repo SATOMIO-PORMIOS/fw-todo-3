@@ -40,9 +40,10 @@ public class HomeController {
                         @RequestParam(name = "amountType", defaultValue = "actual") String amountType,
                         @RequestParam(name = "minAmount", required = false) Long minAmount,
                         @RequestParam(name = "maxAmount", required = false) Long maxAmount,
+                        @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
                         Model model) {
         List<Todo> todos = todoService.search(keyword, category, order, sortBy, from, to,
-                priority, amountType, minAmount, maxAmount);
+                priority, amountType, minAmount, maxAmount, showCompleted);
         model.addAttribute("todos", todos);
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
@@ -54,6 +55,7 @@ public class HomeController {
         model.addAttribute("amountType", amountType);
         model.addAttribute("minAmount", minAmount);
         model.addAttribute("maxAmount", maxAmount);
+        model.addAttribute("showCompleted", showCompleted);
         model.addAttribute("advancedFiltersActive", !keyword.isBlank() || from != null || to != null
                 || priority != null || minAmount != null || maxAmount != null);
         model.addAttribute("budgetTotal", todos.stream()

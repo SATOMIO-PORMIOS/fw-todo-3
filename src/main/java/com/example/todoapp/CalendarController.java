@@ -14,6 +14,7 @@ public class CalendarController {
     public String calendar(
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted,
             Model model) {
         YearMonth displayedMonth = (year == null || month == null)
                 ? YearMonth.now()
@@ -23,6 +24,7 @@ public class CalendarController {
 
         model.addAttribute("year", displayedMonth.getYear());
         model.addAttribute("month", displayedMonth.getMonthValue());
+        model.addAttribute("showCompleted", showCompleted);
         model.addAttribute("firstDay", firstDay);
         model.addAttribute("lastDay", lastDay);
         model.addAttribute("previousMonth", displayedMonth.minusMonths(1));

@@ -41,10 +41,11 @@ public class TodoApiController {
             @RequestParam(required = false) Integer priority,
             @RequestParam(required = false) String amountType,
             @RequestParam(required = false) Long minAmount,
-            @RequestParam(required = false) Long maxAmount) {
+            @RequestParam(required = false) Long maxAmount,
+            @RequestParam(name = "showCompleted", defaultValue = "false") boolean showCompleted) {
         List<Todo> todos = todoService.search(keyword, category, order,
                 sortBy == null ? "dueDate" : sortBy, from, to,
-                priority, amountType == null ? "actual" : amountType, minAmount, maxAmount);
+                priority, amountType == null ? "actual" : amountType, minAmount, maxAmount, showCompleted);
         return todos.stream().map(TodoDto::from).collect(Collectors.toList());
     }
 
