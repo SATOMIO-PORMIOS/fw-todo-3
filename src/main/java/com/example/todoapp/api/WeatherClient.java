@@ -1,35 +1,24 @@
 package com.example.todoapp.api;
 
 import tools.jackson.databind.JsonNode;
-import java.net.http.HttpClient;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
 
 @Component
 public class WeatherClient {
 
-    private static final String WEATHER_API_URL =
-            "https://www.jma.go.jp/bosai/forecast/data/forecast/140000.json";
-    private final RestClient restClient;
+    private final JmaForecastClient jmaForecastClient;
 
-    public WeatherClient() {
-        HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(3))
-                .build();
-        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
-        requestFactory.setReadTimeout(Duration.ofSeconds(5));
-        this.restClient = RestClient.builder().requestFactory(requestFactory).build();
+    public WeatherClient(JmaForecastClient jmaForecastClient) {
+        this.jmaForecastClient = jmaForecastClient;
     }
 
     public WeatherResult getWeather(LocalDate from, LocalDate to) {
         try {
-            JsonNode forecast = restClient.get().uri(WEATHER_API_URL).retrieve().body(JsonNode.class);
+            JsonNode forecast = jmaForecastClient.fetchForecast();
             if (forecast == null || !forecast.isArray() || forecast.isEmpty()) return unavailable();
 
             Map<String, WeatherDay> result = new LinkedHashMap<>();
